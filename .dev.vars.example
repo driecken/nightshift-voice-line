@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local development. Never commit real values.
+GEMINI_API_KEY=
+TWILIO_AUTH_TOKEN=
+TWILIO_ACCOUNT_SID=
+ADMIN_TOKEN=change-me-local-only
+VALIDATE_TWILIO_SIGNATURE=false

@@ -1,0 +1,43 @@
+name = "nightshift-voice-line"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# One Durable Object per phone call (keyed by Twilio CallSid), so session
+# state survives the record-a-note handoff and reconnect.
+[[durable_objects.bindings]]
+name = "CALL_SESSION"
+class_name = "CallSession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CallSession"]
+
+# Voice-note metadata per channel.
+# Create with: npx wrangler kv namespace create NOTES
+# then paste the returned id below (and preview_id if you use `wrangler dev --remote`).
+[[kv_namespaces]]
+binding = "NOTES"
+id = "ee1e8e78da81495cae2cda07e99f006c"
+preview_id = "REPLACE_WITH_KV_PREVIEW_ID"
+
+[vars]
+# Gemini model for the AI host. Flash = fast + cheap; free tier friendly.
+GEMINI_MODEL = "gemini-2.5-flash"
+# Set to "true" (and set the TWILIO_AUTH_TOKEN secret) to enforce
+# X-Twilio-Signature validation on webhooks and the WebSocket handshake.
+# Leave "false" for local dev / first smoke tests.
+VALIDATE_TWILIO_SIGNATURE = "false"
+# Conversation Relay voice stack. Defaults are Twilio's; override to taste.
+TTS_PROVIDER = "ElevenLabs"
+# TTS_VOICE = ""            # empty = provider default voice
+TRANSCRIPTION_PROVIDER = "Deepgram"
+# Optional: set if the Worker sits behind a custom domain / proxy and the
+# public URL Twilio calls differs from the request URL (signature checks
+# and generated callback URLs use this). No trailing slash.
+# PUBLIC_BASE_URL = "https://voice.example.com"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never commit values):
+#   GEMINI_API_KEY      - Google AI Studio key for the host LLM
+#   TWILIO_AUTH_TOKEN   - signature validation + recording audio proxy auth
+#   TWILIO_ACCOUNT_SID  - recording audio proxy auth (with the auth token)
+#   ADMIN_TOKEN         - guards POST /admin/seed
